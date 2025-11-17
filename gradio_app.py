@@ -15,8 +15,8 @@ import sys
 
 # 配置
 DB_PATH = "newcoder.db"
-DEEPSEEK_API_KEY = "sk-f8c59c4875654c80b1f589e39c730a41"
-DEEPSEEK_MODEL = "deepseek-chat"
+DEEPSEEK_API_KEY = "your key"
+DEEPSEEK_MODEL = "your model"
 
 
 def load_data_from_db():

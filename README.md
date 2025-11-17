@@ -1,4 +1,4 @@
-# 🐮 牛客网面经爬虫工作流 - 使用说明
+# 🐮 牛客网面经爬虫+LLM工作流 - 使用说明
 
 ## 🎉 新功能亮点
 
@@ -6,17 +6,12 @@
 - **步骤 1**: 爬取数据 - 可视化配置爬虫参数并运行
 - **步骤 2**: LLM 处理 - 自动过滤面经并提取元数据（公司、职位、类型）
 - **步骤 3**: 搜索查看 - 多维度搜索和可视化分析
-image.png
+
 ### 🤖 AI 助手增强
 - ✅ **上下文对话** - 支持多轮对话，AI 会记住之前的问题
 - ✅ **快捷提问** - 一键发送常见问题（总结要点、考察内容、准备建议）
 - ✅ **清空聊天** - 一键清除对话历史
-
-### 📊 界面优化
-- ✅ **缩小统计图** - 两个图表并排显示，节省空间
-- ✅ **简化导出** - 直接导出当前表格内容，无需选择类型
-- ✅ **Tab 分页** - 工作流和搜索分开，界面更清晰
-
+- 
 ## 🚀 快速开始
 
 ### 1. 启动应用
@@ -30,6 +25,8 @@ python gradio_app.py
 ### 2. 完整工作流
 
 #### 步骤 1: 爬取数据
+
+![爬取数据](doc/Tab1.png)
 
 进入 **"🚀 工作流"** 标签页：
 
@@ -52,8 +49,6 @@ python gradio_app.py
 
 #### 步骤 2: LLM 处理
 
-在同一页面：
-
 1. **设置处理数量**
    - 0 = 处理全部
    - 或设置具体数量（测试时可设为 10）
@@ -67,6 +62,7 @@ python gradio_app.py
    - 结果保存到 `interview_posts` 表
 
 #### 步骤 3: 搜索和分析
+![爬取数据](doc/Tab2.png)
 
 切换到 **"🔍 搜索查看"** 标签页：
 
@@ -216,165 +212,4 @@ position_type_dropdown = gr.Dropdown(
     label="职位类型"
 )
 ```
-
-## 🐛 常见问题
-
-### Q1: 爬虫运行失败？
-
-**检查**：
-- 网络连接是否正常
-- 关键词是否为空
-- 查看错误信息
-
-### Q2: LLM 处理失败？
-
-**可能原因**：
-- API Key 无效或过期
-- API 余额不足
-- 网络问题
-
-**解决**：
-- 检查 API Key
-- 查看 DeepSeek 账户余额
-- 减少 `batch_size` 和 `max_workers`
-
-### Q3: 搜索无结果？
-
-**检查**：
-- 是否已运行 LLM 处理
-- 搜索条件是否过于严格
-- 数据库中是否有数据
-
-**解决**：
-```bash
-# 检查数据库
-sqlite3 newcoder.db "SELECT COUNT(*) FROM interview_posts WHERE is_interview = 1;"
-```
-
-### Q4: AI 对话没反应？
-
-**检查**：
-- 是否选中了面经
-- API Key 是否正确
-- 查看浏览器控制台错误
-
-### Q5: 导出文件在哪？
-
-文件保存在项目根目录：
-```
-interview_posts_20250117_123456.csv
-```
-
-## 📈 性能优化
-
-### 爬虫优化
-- 减少页数：10-15 页通常足够
-- 精确关键词：避免过于宽泛的词
-- 合理过滤：减少无关帖子
-
-### LLM 处理优化
-- **小数据量**（<100条）：`batch_size=5, max_workers=3`
-- **中等数据量**（100-500条）：`batch_size=10, max_workers=5`
-- **大数据量**（>500条）：分批处理，每次 100-200 条
-
-### 数据库优化
-```sql
--- 创建索引加速查询
-CREATE INDEX idx_company ON interview_posts(company);
-CREATE INDEX idx_position_type ON interview_posts(position_type);
-CREATE INDEX idx_edited_time ON newcoder_search(edited_time);
-```
-
-## 🎓 最佳实践
-
-### 1. 首次使用流程
-
-```
-1. 爬取 10 页数据（测试）
-   ↓
-2. LLM 处理 10 条（验证效果）
-   ↓
-3. 搜索查看结果
-   ↓
-4. 满意后，爬取更多数据
-   ↓
-5. LLM 处理全部数据
-```
-
-### 2. 日常使用流程
-
-```
-1. 定期运行爬虫（每天/每周）
-   ↓
-2. 自动 LLM 处理新数据
-   ↓
-3. 搜索查看最新面经
-   ↓
-4. AI 助手深入分析
-```
-
-### 3. 数据管理
-
-```bash
-# 定期备份数据库
-cp newcoder.db newcoder_backup_$(date +%Y%m%d).db
-
-# 清理旧数据（可选）
-sqlite3 newcoder.db "DELETE FROM newcoder_search WHERE edited_time < '2024-01-01';"
-```
-
-## 🚀 进阶功能
-
-### 1. 定时爬虫
-
-使用 crontab 定时运行：
-
-```bash
-# 每天早上 9 点运行
-0 9 * * * cd /path/to/crawlerNew && python -c "
-from crawler_sqlite import run
-keywords = ['面经', '面试', '大模型']
-skip_words = ['offer', '内推']
-run(keywords, skip_words, 'newcoder.db', page_num=10)
-"
-```
-
-### 2. 自动化工作流
-
-创建脚本 `auto_workflow.py`：
-
-```python
-from crawler_sqlite import run as crawler_run
-from filter_and_extract import InterviewPostProcessor, load_posts_from_db, save_results_to_db
-
-# 1. 爬取
-keywords = ['面经', '面试']
-skip_words = ['offer']
-crawler_run(keywords, skip_words, 'newcoder.db', page_num=10)
-
-# 2. 处理
-posts = load_posts_from_db('newcoder.db')
-processor = InterviewPostProcessor(api_key='your-key')
-results = processor.process_posts_batch(posts)
-save_results_to_db(results, 'newcoder.db')
-
-print("自动化工作流完成！")
-```
-
-## 💡 提示
-
-- 💾 **定期备份**数据库
-- 🔄 **增量爬取**，避免重复
-- 📊 **分析数据**，优化搜索词
-- 🤖 **善用 AI**，深入理解面经
-- 📝 **记录总结**，建立知识库
-
-## 📞 支持
-
-遇到问题？查看：
-- 项目 README
-- 错误日志
-- DeepSeek API 文档
-
-祝你面试顺利！🎉
 
